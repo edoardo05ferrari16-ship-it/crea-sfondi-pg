@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Background Gratis</title>
+<style>
+  body {
+    margin:0;
+    background:#0a0a0a;
+    color:white;
+    font-family:Arial, sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:40px 20px;
+    min-height:100vh;
+  }
+  h1 {margin-bottom:10px}
+  p {color:#aaa; margin-bottom:30px; text-align:center}
+  .container {width:100%; max-width:600px}
+  textarea {
+    width:100%; height:100px; background:#1a1a1a;
+    border:2px solid #333; color:white; padding:15px;
+    font-size:1rem; border-radius:10px; resize:none;
+    font-family:Arial;
+  }
+  textarea:focus {outline:none; border-color:#00ff88}
+  button {
+    width:100%; padding:18px; margin-top:15px;
+    background:linear-gradient(135deg, #00ff88, #00ccff);
+    border:none; color:#000; font-size:1.2rem;
+    font-weight:bold; border-radius:10px; cursor:pointer;
+  }
+  button:active {transform:scale(0.97)}
+  button:disabled {opacity:0.5}
+  #result {margin-top:30px; text-align:center}
+  #result img {
+    max-width:100%; border-radius:15px;
+    box-shadow:0 0 40px rgba(0,255,136,0.3);
+  }
+  .loading {font-size:1.5rem; color:#00ff88; animation:pulse 1s infinite}
+  @keyframes pulse {0%,100%{opacity:1} 50%{opacity:0.4}}
+</style>
+</head>
+<body>
+  <h1>🎨 AI Background Gratis</h1>
+  <p>Scrivi lo sfondo + personaggio famoso. Zero key, zero carta.</p>
+  
+  <div class="container">
+    <textarea id="prompt" placeholder="Esempio: sfondo tramonto Marte con Elon Musk, 4k, cinematografico"></textarea>
+    <button id="gen" onclick="generate()">GENERA GRATIS</button>
+    <div id="result"></div>
+  </div>
+
+<script>
+async function generate() {
+  const prompt = document.getElementById('prompt').value.trim();
+  if(!prompt) return alert('Scrivi qualcosa bro');
+
+  const btn = document.getElementById('gen');
+  const result = document.getElementById('result');
+  
+  btn.disabled = true;
+  result.innerHTML = '<div class="loading">L\'IA sta disegnando... ⌛</div>';
+
+  try {
+    // Pollinations.ai = gratis, no key, no login
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt + ', wallpaper, high quality, 4k')}`;
+    
+    const img = new Image();
+    img.onload = () => {
+      result.innerHTML = `
+        <img src="${url}" alt="${prompt}">
+        <br><br>
+        <button onclick="download('${url}')">SCARICA</button>
+      `;
+      btn.disabled = false;
+    };
+    img.onerror = () => {
+      result.innerHTML = 'Errore, riprova tra 2 sec. Pollinations a volte lagga.';
+      btn.disabled = false;
+    };
+    img.src = url;
+
+  } catch(e) {
+    result.innerHTML = 'Errore: ' + e.message;
+    btn.disabled = false;
+  }
+}
+
+function download(url) {
+  const a = document.createElement('a');
+  a.href = url + '?download=1';
+  a.download = 'ai-bg.png';
+  a.click();
+}
+</script>
+</body>
+</html>
